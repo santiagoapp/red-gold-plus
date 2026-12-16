@@ -7,11 +7,12 @@
 <link rel="icon" href="data:,">
 <style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Red Gold Plus Bogotá</title>
+<meta name="claude:search" content="Buscador de clínicas y especialistas de la red MedicAll Gold - Plus en Bogotá. Se filtra por especialidad, localidad y tipo de atención, y los resultados se ven en una lista y en un mapa de calles. En el teléfono el mapa ocupa la pantalla y la lista se desliza encima, como en una app de mapas.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap">
 <style>
-/* Layout: two floating white cards on a soft grey desk. Left card: search, filters, results / detail. Right card: a real map of Bogotá (localidades + avenidas) with the network on top. Phones switch between list and map. Single light theme by design. */
+/* Layout: two floating white cards on a soft grey desk. Left card: search, filters, results / detail. Right card: a real map of Bogotá (localidades + avenidas) with the network on top. Phones: full-screen map, search and filters floating on top, results in a draggable sheet. Single light theme by design. */
 :root {
   color-scheme: light;
   --desk: #eef0f3;
@@ -50,6 +51,7 @@
 }
 * { box-sizing: border-box; }
 html, body { height: 100%; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 body {
   background: var(--desk); color: var(--ink); font-family: var(--font); font-size: 14.5px; line-height: 1.45;
   -webkit-font-smoothing: antialiased; display: flex; flex-direction: column;
@@ -148,7 +150,8 @@ button { cursor: pointer; }
 }
 .count { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .count b { color: var(--ink); font-weight: 600; }
-.list { list-style: none; margin: 0; padding: 12px 14px; display: grid; gap: 8px; }
+.list { list-style: none; margin: 0; padding: 12px 14px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.list > li, .hits > li, .people > li { min-width: 0; }
 .row {
   width: 100%; text-align: left; border: 1px solid var(--line-strong); background: var(--surface); box-shadow: var(--shadow-item); display: grid; grid-template-columns: 10px minmax(0, 1fr) auto;
   gap: 4px 12px; padding: 12px 12px; border-radius: var(--r); transition: border-color .12s, box-shadow .12s;
@@ -158,7 +161,8 @@ button { cursor: pointer; }
 .row .dot.urg { background: var(--urgent); }
 .row .dot.pro { background: transparent; border: 2px solid var(--accent); }
 .row .main { min-width: 0; display: grid; gap: 3px; }
-.row .name { font-weight: 600; font-size: 14.5px; letter-spacing: -.005em; }
+.row .main > * { min-width: 0; max-width: 100%; }
+.row .name { overflow-wrap: anywhere; font-weight: 600; font-size: 14.5px; letter-spacing: -.005em; }
 .row .addr { color: var(--muted); font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .row .tags { color: var(--muted); font-size: 12.5px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .row .side { display: grid; justify-items: end; gap: 6px; align-content: start; }
@@ -214,7 +218,7 @@ details.grp ul { margin: 0; padding: 2px 14px 12px 30px; columns: 2 170px; colum
 details.grp li { break-inside: avoid; padding: 1px 0; }
 details.grp .badge { background: var(--sunken); }
 .people { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
-.people { gap: 6px; }
+.people { gap: 6px; grid-template-columns: minmax(0, 1fr); }
 .people button { width: 100%; text-align: left; border: 1px solid var(--line-strong); box-shadow: var(--shadow-item); background: var(--surface); padding: 10px 14px; display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 2px 10px; align-items: center; border-radius: 10px; }
 .people button:hover { border-color: var(--accent); }
 .people b { font-weight: 500; }
@@ -222,6 +226,7 @@ details.grp .badge { background: var(--sunken); }
 .people svg { grid-row: 1 / span 2; grid-column: 2; color: var(--faint); }
 .note { font-size: 12.5px; color: var(--muted); }
 .row .hit { color: var(--accent); font-weight: 600; }
+.row .why > span { min-width: 0; }
 .row .why { display: flex; gap: 6px; align-items: center; font-size: 12.5px; color: var(--ink); }
 .row .why svg { color: var(--accent); flex: none; }
 .row .why.ok { color: #1f7a4d; font-weight: 500; }
@@ -243,7 +248,7 @@ details.grp .badge { background: var(--sunken); }
 .fbar-txt b { color: var(--accent); font-weight: 600; }
 .fbar-btn { flex: none; border: 1px solid #c9d0fa; background: var(--surface); color: var(--accent); border-radius: 8px; padding: 5px 10px; font-size: 12.5px; font-weight: 500; }
 .fbar-btn:hover { border-color: var(--accent); }
-.hits { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.hits { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
 .hitrow { width: 100%; text-align: left; border: 1px solid var(--line-strong); background: var(--surface); box-shadow: var(--shadow-item); border-radius: var(--r); padding: 12px; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; }
 .hitrow:hover { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
 .hitrow > svg { color: var(--faint); }
@@ -306,31 +311,120 @@ details.grp .badge { background: var(--sunken); }
 .tip small { display: block; opacity: .7; font-weight: 400; }
 .attrib { position: absolute; right: 10px; bottom: 6px; font-size: 10.5px; color: var(--faint); background: rgba(255,255,255,.7); padding: 1px 6px; border-radius: 6px; }
 
-/* Phone layout: one card at a time, switcher at the bottom */
-.switcher { display: none; }
+/* Dropdown fields (Especialidad, Localidad) */
+.fields { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 8px; }
+.field { display: flex; align-items: center; min-width: 0; height: 42px; background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--r); box-shadow: var(--shadow-item); transition: border-color .15s; }
+.field:hover { border-color: var(--faint); }
+.field-main { flex: 1; min-width: 0; height: 100%; display: flex; align-items: center; gap: 8px; border: 0; background: none; padding: 0 10px 0 12px; text-align: left; font-size: 13.5px; font-weight: 500; }
+.field-main span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.field-main svg { flex: none; color: var(--muted); }
+.field-x { flex: none; width: 36px; height: 100%; border: 0; background: none; display: grid; place-items: center; color: inherit; }
+.field.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.field.on .field-main { padding-right: 0; }
+.field.on .field-main svg { color: var(--accent); }
+
+.picker { position: fixed; inset: 0; z-index: 40; }
+.pk-back { position: absolute; inset: 0; }
+.pk-box { position: absolute; display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow-pop); overflow: hidden; }
+.pk-head { display: none; }
+.pk-search { padding: 10px 10px 4px; }
+.pk-search .search { box-shadow: none; background: var(--sunken); height: 40px; }
+.pk-list { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 4px 6px 8px; }
+.pk-list h5 { margin: 12px 10px 4px; font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+.opt { width: 100%; min-height: 40px; display: flex; align-items: center; gap: 10px; text-align: left; border: 0; background: none; border-radius: 9px; padding: 8px 10px; }
+.opt:hover, .opt:focus-visible { background: var(--sunken); outline-offset: -2px; }
+.opt span { flex: 1; min-width: 0; }
+.opt small { color: var(--muted); font-size: 12px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.opt mark { background: none; color: var(--accent); font-weight: 600; }
+.opt svg { color: var(--accent); flex: none; }
+.opt[aria-selected="true"] { color: var(--accent); font-weight: 600; }
+.pk-none { padding: 28px 16px; text-align: center; color: var(--muted); }
+.seg small { font-weight: 500; opacity: .75; margin-left: 3px; font-variant-numeric: tabular-nums; }
+.phone a { display: inline-flex; align-items: center; gap: 7px; padding: 5px 10px; color: var(--ink); text-decoration: none; }
+.phone a svg { color: var(--accent); flex: none; }
+.phone a:hover { background: var(--accent-soft); }
+.maptop .pill.area { color: var(--accent); font-weight: 600; }
+.maptop .pill.area.on { background: var(--accent); color: var(--accent-ink); }
+#topbar, .handle, .attrib .short { display: none; }
+
+/* Phone layout: map underneath, filters floating on top, results in a three-stop sheet (peek, half, full) */
 @media (max-width: 820px) {
-  .app { grid-template-columns: minmax(0, 1fr); --gap: 8px; }
-  .app[data-mview="list"] .mapwrap { display: none; }
-  .app[data-mview="map"] .panel { display: none; }
-  .panel { padding-bottom: 70px; }
+  html, body { overflow: hidden; overscroll-behavior: none; }
+  :root { padding: 0; }
+  .app { position: fixed; inset: 0; display: block; padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px); }
+  .mapwrap { position: absolute; inset: 0; border-radius: 0; box-shadow: none; }
+  .phead, .stats { display: none; }
   .pad { padding-left: 14px; padding-right: 14px; }
-  .switcher {
-    display: flex; position: fixed; z-index: 20; left: 50%; transform: translateX(-50%);
-    bottom: calc(18px + env(safe-area-inset-bottom, 0px)); background: var(--surface); border-radius: 999px; padding: 4px; box-shadow: var(--shadow-pop);
+
+  #topbar { display: block; position: absolute; z-index: 12; inset: 0 0 auto; padding-top: calc(10px + env(safe-area-inset-top, 0px)); pointer-events: none; }
+  .app[data-detail] #topbar { display: none; }
+  #topbar .filters { padding: 0 12px 8px; gap: 8px; }
+  #topbar .filters > * { pointer-events: auto; }
+  #topbar .search { height: 48px; border-radius: 14px; border-color: transparent; box-shadow: var(--shadow-pop); }
+  .search input { font-size: 16px; }
+  .kbd { display: none; }
+  .iconbtn { width: 40px; height: 40px; }
+  .suggest { max-height: 55dvh; }
+  .sg { min-height: 48px; }
+  #topbar .field { height: 44px; box-shadow: var(--shadow-card); }
+  .field-x { width: 40px; }
+  #topbar .needs { display: flex; gap: 6px; overflow-x: auto; margin: 0 -12px; padding: 2px 12px 8px; scrollbar-width: none; scroll-padding: 0 40px; }
+  #topbar .needs::-webkit-scrollbar { display: none; }
+  #topbar .need { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 13px; border-radius: 999px; font-size: 13px; white-space: nowrap; box-shadow: var(--shadow-card); }
+  .need svg { width: 16px; height: 16px; }
+
+  .panel {
+    position: absolute; z-index: 10; inset: 0; border: 0; border-radius: 20px 20px 0 0; overflow: hidden; overscroll-behavior: contain;
+    box-shadow: 0 -2px 24px rgba(28, 29, 33, .16); transform: translateY(var(--sheet-y, 56%)); transition: transform .3s cubic-bezier(.2, .8, .2, 1);
+    padding-bottom: calc(var(--sheet-full, 0px) + env(safe-area-inset-bottom, 0px));
   }
-  .switcher button { border: 0; background: transparent; color: var(--muted); padding: 9px 18px; border-radius: 999px; font-weight: 600; font-size: 13.5px; display: inline-flex; gap: 7px; align-items: center; }
-  .switcher button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
-  .legend { bottom: calc(80px + env(safe-area-inset-bottom, 0px)); }
-  .legend .hint { display: none; }
+  .panel.drag { transition: none; }
+  .app[data-snap="full"] .panel { overflow-y: auto; }
+  .handle { display: grid; place-items: center; flex: none; width: 100%; height: 24px; border: 0; padding: 0; background: var(--panel-bg); position: sticky; top: 0; z-index: 7; }
+  .handle i { width: 40px; height: 5px; border-radius: 99px; background: #c3c7ce; }
+  .reshead { top: 24px; padding-block: 2px 12px; }
+  .seg { width: 100%; }
+  .seg button { flex: 1; min-height: 38px; }
+  .count { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .list { padding: 12px; }
+  .row { padding: 14px 12px; }
+  .row .why { align-items: flex-start; } .row .why svg { margin-top: 3px; } .row .why > span { white-space: normal; }
+  .detail { padding-top: 0; gap: 16px; }
+  .back { position: sticky; top: 26px; z-index: 6; min-height: 40px; padding: 6px 14px 6px 10px; box-shadow: var(--shadow-card); max-width: 100%; }
+  .dhead h2 { font-size: 21px; }
+  .btn { min-height: 44px; }
+  .phones { display: grid; }
+  .phone a { flex: 1; min-height: 44px; }
+  .phone button { padding-inline: 16px; }
+  .fbar-btn { min-height: 36px; }
+
+  .legend, .maptop .pill.loc-on, #zin, #zout { display: none; }
+  .maptop { top: calc(var(--topbar, 150px) + 2px); left: 12px; right: 12px; justify-content: center; }
+  .maptop .pill { min-height: 38px; padding-inline: 15px; font-size: 13px; }
+  .app[data-detail] .maptop { display: none; }
+  .mapctl { top: auto; right: 12px; bottom: calc(var(--visb, 44%) + 12px); transition: bottom .3s cubic-bezier(.2, .8, .2, 1); }
+  .mapctl button { width: 44px; height: 44px; }
+  .attrib { right: auto; left: 8px; bottom: calc(var(--visb, 44%) + 6px); color: var(--muted); }
+  .attrib .long { display: none; } .attrib .short { display: inline; }
+
+  .pk-back { background: rgba(28, 29, 33, .38); }
+  .pk-box { inset: auto 0 0; height: 82dvh; border: 0; border-radius: 20px 20px 0 0; }
+  .pk-box.short { height: auto; max-height: 82dvh; }
+  .pk-head { display: flex; align-items: center; justify-content: space-between; padding: 12px 8px 4px 18px; font-size: 17px; font-weight: 650; letter-spacing: -.01em; }
+  .pk-search { padding: 4px 14px 6px; }
+  .pk-search .search { height: 46px; }
+  .pk-list { padding: 2px 8px calc(16px + env(safe-area-inset-bottom, 0px)); }
+  .opt { min-height: 48px; font-size: 15px; }
 }
-@media (max-width: 400px) { .need { font-size: 11px; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 </head>
 <body>
 
-<div class="app" id="app" data-mview="list">
+<div class="app" id="app" data-snap="half">
+  <div id="topbar"></div>
   <section class="panel" id="panel" aria-label="Búsqueda y resultados">
+    <button type="button" class="handle" id="handle" aria-label="Ampliar o reducir la lista"><i></i></button>
     <div id="listView">
       <div class="phead pad">
         <div class="mark" aria-hidden="true">
@@ -343,7 +437,7 @@ details.grp .badge { background: var(--sunken); }
       </div>
       <div class="stats pad" id="stats"></div>
 
-      <div class="filters pad">
+      <div class="filters pad" id="filters">
         <div class="searchbox">
           <label class="search" for="q">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -357,16 +451,11 @@ details.grp .badge { background: var(--sunken); }
           <div class="suggest" id="suggest" role="listbox" hidden></div>
         </div>
 
+        <div class="fields" id="fields"></div>
         <div class="needs" id="needs" role="group" aria-label="Qué necesitas"></div>
-        <div class="block" id="quick" hidden></div>
-        <div class="block" id="zonesBlock">
-          <div class="lbl"><span>Localidad</span><button type="button" id="zonesMore" hidden></button></div>
-          <div class="chips" id="zones" role="group" aria-label="Localidad"></div>
-        </div>
-        <div class="chips" id="active" hidden></div>
       </div>
 
-      <div class="reshead pad">
+      <div class="reshead pad" id="reshead">
         <div class="seg" role="tablist" aria-label="Ver resultados como">
           <button role="tab" id="tab-places" aria-selected="true">Lugares</button>
           <button role="tab" id="tab-people" aria-selected="false">Especialistas</button>
@@ -390,7 +479,7 @@ details.grp .badge { background: var(--sunken); }
     <div class="mapctl">
       <button type="button" id="zin" aria-label="Acercar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
       <button type="button" id="zout" aria-label="Alejar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
-      <button type="button" id="zfit" aria-label="Ver toda la ciudad"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+      <button type="button" id="zfit" aria-label="Encuadrar los resultados"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
     </div>
     <div class="legend">
       <div><i class="urg"></i>Clínica con urgencias</div>
@@ -398,14 +487,19 @@ details.grp .badge { background: var(--sunken); }
       <div><i class="pro"></i>Consultorios de especialistas</div>
       <div class="hint">Toca una localidad para filtrar · arrastra y acerca</div>
     </div>
-    <div class="attrib">Mapa: © colaboradores de OpenStreetMap · localidades IDECA</div>
+    <div class="attrib"><span class="long">Mapa: © colaboradores de OpenStreetMap · localidades IDECA</span><span class="short">© OpenStreetMap · IDECA</span></div>
   </section>
 
-  <div class="switcher" role="group" aria-label="Vista">
-    <button type="button" data-mv="list" aria-pressed="true">
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Lista</button>
-    <button type="button" data-mv="map" aria-pressed="false">
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg>Mapa</button>
+</div>
+
+<div class="picker" id="picker" hidden>
+  <div class="pk-back" data-pkclose></div>
+  <div class="pk-box" id="pkBox" role="dialog" aria-modal="true" aria-labelledby="pkTitle">
+    <div class="pk-head"><span id="pkTitle"></span><button class="iconbtn" type="button" data-pkclose aria-label="Cerrar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="pk-search" id="pkSearch"><label class="search" for="pkq">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <span class="sr">Buscar especialidad</span><input id="pkq" type="text" autocomplete="off" spellcheck="false" placeholder="Escribe una especialidad"></label></div>
+    <div class="pk-list" id="pkList" role="listbox" aria-labelledby="pkTitle"></div>
   </div>
 </div>
 
@@ -423,6 +517,8 @@ details.grp .badge { background: var(--sunken); }
     pin: '<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
     user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
     tag: '<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/>',
+    down: '<path d="m6 9 6 6 6-6"/>',
+    tel: '<path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/>',
     chev: '<path d="m9 6 6 6-6 6"/>',
     back: '<path d="m15 6-6 6 6 6"/>',
     x: '<path d="M6 6l12 12M18 6 6 18"/>',
@@ -457,7 +553,6 @@ details.grp .badge { background: var(--sunken); }
   const ALL = 'Toda la ciudad';
   const OUTSIDE = 'Fuera de Bogotá';
   const PAGE = 40;
-  const ZONES_SHOWN = 7;
 
   const $ = id => document.getElementById(id);
   const norm = s => (s || '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
@@ -478,7 +573,7 @@ details.grp .badge { background: var(--sunken); }
   const plural = (n, a, b) => `${fmt(n)} ${n === 1 ? a : b}`;
 
   let specs, items, places, people, placeById, personByKey, GEO;
-  const state = { q: '', need: 'all', spec: -1, zone: ALL, view: 'places', shown: PAGE, detail: null, zonesOpen: false, stack: [], listScroll: 0, detailAll: false };
+  const state = { q: '', need: 'all', spec: -1, zone: ALL, view: 'places', shown: PAGE, detail: null, stack: [], listScroll: 0, listSnap: 'half', detailAll: false, area: null, moved: false };
   let fav = { p: [], m: [] };
   try { const f = JSON.parse(localStorage.getItem('redgp:fav:v1') || 'null'); if (f && Array.isArray(f.p) && Array.isArray(f.m)) fav = f; } catch {}
   try {
@@ -554,8 +649,9 @@ details.grp .badge { background: var(--sunken); }
     $('sub').textContent = `MedicAll Gold - Plus · Bogotá · datos del ${new Date(d.fecha + 'T12:00').toLocaleDateString('es-CO', { day: 'numeric', month: 'short', year: 'numeric' })}`;
     $('foot').innerHTML = `Copia del <a href="${esc(d.fuente)}" target="_blank" rel="noopener">directorio médico de Allianz</a> tomada el ${esc(d.fecha)}. Puede haber cambios. Antes de ir, confirma con Allianz si necesitas autorización y qué copago aplica.`;
 
+    placeFilters();
     buildMap();
-    renderNeeds(); renderZones(); bind(); render();
+    renderNeeds(); renderFields(); bind(); bindSheet(); bindPicker(); render();
     loadBase();
   }
 
@@ -568,7 +664,10 @@ details.grp .badge { background: var(--sunken); }
     if (state.q) for (const t of state.q) if (!it.hay.includes(t)) return false;
     return true;
   }
-  const itemMatches = it => matchesBase(it) && (state.zone === ALL || it.zone === state.zone);
+  // Area = the part of the map the visitor asked to search in, in map units.
+  const inArea = it => !state.area || (it.la != null && px(it.lo) >= state.area[0] && px(it.lo) <= state.area[2] && py(it.la) >= state.area[1] && py(it.la) <= state.area[3]);
+  const inScope = it => (state.zone === ALL || it.zone === state.zone) && inArea(it);
+  const itemMatches = it => matchesBase(it) && inScope(it);
   function placeRows() {
     const rows = [];
     for (const p of places) {
@@ -597,20 +696,131 @@ details.grp .badge { background: var(--sunken); }
       const label = n.id === 'saved' && nFav ? `${n.name} · ${nFav}` : n.name;
       return `<button type="button" class="need${n.id === 'urg' ? ' urg' : ''}" data-need="${n.id}" aria-pressed="${state.need === n.id}">${svgI(n.id, 18)}<span>${esc(label)}</span></button>`;
     }).join('');
-    renderQuick();
+    if (isPhone()) { // keep the active one in sight
+      const row = $('needs'), b = row.querySelector('[aria-pressed="true"]');
+      if (b) row.scrollTo({ left: b.offsetLeft - (row.clientWidth - b.offsetWidth) / 2 });
+    }
   }
-  function renderQuick() {
-    const need = needOf();
-    const box = $('quick');
-    if (!need.groups || state.spec >= 0) { box.innerHTML = ''; box.hidden = true; return; }
-    const list = specs.filter(s => s.c > 0 && need.groups.includes(s.group));
-    const counts = list.map(s => ({ s, n: items.filter(it => it.s.includes(s.i) && (state.zone === ALL || it.zone === state.zone)).length }))
-      .filter(x => x.n > 0).sort((a, b) => b.n - a.n);
-    const top = counts.slice(0, state.need === 'esp' ? 10 : 8);
-    box.hidden = !top.length;
-    const more = counts.length > top.length;
-    box.innerHTML = top.length ? `<div class="lbl"><span>${more ? `Más comunes · escribe para ver las ${counts.length}` : 'Elige una'}</span></div>
-      <div class="chips">${top.map(({ s, n }) => `<button type="button" class="chip" data-spec="${s.i}">${esc(s.label)} <small>${n}</small></button>`).join('')}</div>` : '';
+  function renderFields() {
+    const field = (kind, icon, empty, value) => `<div class="field${value ? ' on' : ''}">
+      <button type="button" class="field-main" data-pick="${kind}" aria-haspopup="dialog" aria-label="${value ? `${empty}: ${esc(value)}` : `Elegir ${empty.toLowerCase()}`}">${svgI(icon, 16)}<span>${esc(value || empty)}</span>${value ? '' : svgI('down', 15, 2.2)}</button>
+      ${value ? `<button type="button" class="field-x" data-unpick="${kind}" aria-label="Quitar ${esc(value)}">${svgI('x', 14, 2.2)}</button>` : ''}
+    </div>`;
+    $('fields').innerHTML = field('spec', 'esp', 'Especialidad', state.spec >= 0 ? specs[state.spec].label : '')
+      + field('zone', 'pin', 'Localidad', state.zone !== ALL ? state.zone : '');
+    updateLocLayer();
+  }
+  // Every filter change goes through here, so the list, the dropdowns and the map always agree.
+  function applyFilters() {
+    state.shown = PAGE;
+    closeDetail(false);
+    renderNeeds(); renderFields(); render(); saveUi();
+    $('panel').scrollTop = 0;
+    if (isPhone()) setSheet('half');
+    fitResults();
+  }
+  function setSpec(i) {
+    state.spec = i;
+    if (i >= 0) {
+      const need = NEEDS.find(n => n.groups && n.groups.includes(specs[i].group));
+      if (need) state.need = need.id;
+      // Some specialties are only offered by institutions: show those instead of an empty list of people.
+      state.view = need && need.id === 'esp' && personRows().length ? 'people' : 'places';
+    }
+    applyFilters();
+  }
+
+  /* ---------- Dropdown (popover on desktop, bottom sheet on phones) ---------- */
+  let pick = null, pickFrom = null;
+  function specCounts() {
+    const sets = new Map();
+    for (const it of items) {
+      if (!inScope(it) || (state.q && !state.q.every(t => it.hay.includes(t)))) continue;
+      for (const s of it.sp) {
+        if (!sets.has(s.i)) sets.set(s.i, { s, people: new Set(), places: new Set() });
+        const e = sets.get(s.i);
+        if (it.k === 'p') e.people.add(it.pk);
+        e.places.add(placeById.get(it.i).idx);
+      }
+    }
+    return [...sets.values()].map(({ s, people: a, places: b }) => {
+      const ppl = s.group === 'CONSULTA MEDICA' && a.size;
+      return { s, n: ppl ? a.size : b.size, txt: ppl ? plural(a.size, 'especialista', 'especialistas') : plural(b.size, 'lugar', 'lugares') };
+    });
+  }
+  function openPicker(kind) {
+    pick = kind; pickFrom = kind;
+    $('pkTitle').textContent = kind === 'spec' ? 'Especialidad' : 'Localidad';
+    $('pkSearch').hidden = kind !== 'spec'; $('pkq').value = '';
+    const box = $('pkBox'); box.style.cssText = ''; box.classList.toggle('short', kind !== 'spec');
+    if (!isPhone()) {
+      const r = $('fields').getBoundingClientRect();
+      box.style.left = r.left + 'px'; box.style.width = r.width + 'px'; box.style.top = r.bottom + 6 + 'px';
+      box.style.maxHeight = Math.max(260, Math.min(520, innerHeight - r.bottom - 24)) + 'px';
+    }
+    $('picker').hidden = false;
+    renderPicker(); $('pkList').scrollTop = 0;
+    pushNav();
+    // On phones the keyboard would cover the list, so it only opens if the visitor taps the search field.
+    if (!isPhone() && kind === 'spec') $('pkq').focus();
+    else ($('pkList').querySelector('[aria-selected="true"]') || $('pkList').querySelector('.opt')).focus({ preventScroll: kind === 'spec' });
+  }
+  function hidePicker() {
+    if (!pick) return;
+    pick = null; $('picker').hidden = true;
+    const b = $('fields').querySelector(`[data-pick="${pickFrom}"]`); if (b) b.focus({ preventScroll: true });
+  }
+  function closePicker() { if (!pick) return; hidePicker(); dropNav(1); }
+  function renderPicker() {
+    const opt = (val, label, small, sel) => `<button type="button" class="opt" role="option" data-val="${esc(val)}" aria-selected="${sel}"><span>${label}</span>${small ? `<small>${esc(small)}</small>` : ''}${sel ? svgI('check', 16, 2.4) : ''}</button>`;
+    let html = '';
+    if (pick === 'zone') {
+      const zc = zoneCounts();
+      html = opt(ALL, ALL, plural(zc.reduce((s, [, n]) => s + n, 0), 'lugar', 'lugares'), state.zone === ALL)
+        + zc.map(([z, n]) => opt(z, esc(z), plural(n, 'lugar', 'lugares'), z === state.zone)).join('');
+    } else {
+      const terms = norm($('pkq').value).split(/\s+/).filter(Boolean), need = needOf();
+      const row = x => opt(x.s.i, highlight(x.s.label, terms), x.txt, x.s.i === state.spec);
+      const az = (a, b) => a.s.label.localeCompare(b.s.label, 'es');
+      const all = specCounts();
+      const scoped = need.groups ? all.filter(x => need.groups.includes(x.s.group)) : all;
+      const byGroup = list => Object.keys(GROUP_LABEL).map(g => {
+        const l = list.filter(x => x.s.group === g).sort(az);
+        return l.length ? `<h5>${esc(GROUP_LABEL[g])}</h5>${l.map(row).join('')}` : '';
+      }).join('');
+      if (terms.length) html = byGroup(all.filter(x => terms.every(t => x.s.key.includes(t)))) || `<div class="pk-none">Ninguna especialidad coincide con “${esc($('pkq').value.trim())}”.</div>`;
+      else {
+        html = opt(-1, need.groups ? 'Todas en ' + esc(need.name) : 'Todas las especialidades', '', state.spec < 0);
+        if (scoped.length > 10) {
+          const common = (need.groups ? scoped : scoped.filter(x => x.s.group === 'CONSULTA MEDICA')).slice().sort((a, b) => b.n - a.n).slice(0, 6);
+          html += `<h5>Más comunes</h5>${common.map(row).join('')}`;
+        }
+        html += byGroup(scoped);
+      }
+    }
+    $('pkList').innerHTML = html;
+  }
+  function bindPicker() {
+    $('fields').addEventListener('click', e => {
+      const x = e.target.closest('[data-unpick]');
+      if (x) { if (x.dataset.unpick === 'spec') setSpec(-1); else setZone(ALL); return; }
+      const b = e.target.closest('[data-pick]'); if (b) openPicker(b.dataset.pick);
+    });
+    $('pkq').addEventListener('input', () => { renderPicker(); $('pkList').scrollTop = 0; });
+    $('picker').addEventListener('click', e => {
+      if (e.target.closest('[data-pkclose]')) return closePicker();
+      const o = e.target.closest('[data-val]'); if (!o) return;
+      const kind = pick; closePicker();
+      if (kind === 'spec') setSpec(+o.dataset.val); else setZone(o.dataset.val);
+    });
+    $('picker').addEventListener('keydown', e => {
+      const opts = [...$('pkList').querySelectorAll('.opt')], i = opts.indexOf(document.activeElement);
+      if (e.key === 'Escape') { e.stopPropagation(); closePicker(); }
+      else if (e.key === 'ArrowDown') { e.preventDefault(); if (opts[i + 1]) opts[i + 1].focus(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); if (i > 0) opts[i - 1].focus(); else if (pick === 'spec') $('pkq').focus(); }
+      else if (e.key === 'Enter' && e.target === $('pkq')) { e.preventDefault(); if (opts[0]) opts[0].click(); }
+      else if (e.key === 'Tab') { e.preventDefault(); if (pick === 'spec' && i >= 0) $('pkq').focus(); else if (opts[0]) opts[0].focus(); }
+    });
   }
   function zoneCounts() {
     const c = new Map();
@@ -620,41 +830,15 @@ details.grp .badge { background: var(--sunken); }
     }
     return [...c].sort((a, b) => (a[0] === OUTSIDE) - (b[0] === OUTSIDE) || b[1] - a[1]);
   }
-  function renderZones() {
-    const zc = zoneCounts();
-    const total = zc.reduce((s, [, n]) => s + n, 0);
-    let list = zc;
-    const selIdx = zc.findIndex(([z]) => z === state.zone);
-    if (!state.zonesOpen && zc.length > ZONES_SHOWN) {
-      list = zc.slice(0, ZONES_SHOWN);
-      if (selIdx >= ZONES_SHOWN) list.push(zc[selIdx]);
-    }
-    $('zones').innerHTML = [`<button type="button" class="chip" data-zone="${ALL}" aria-pressed="${state.zone === ALL}">${ALL} <small>${total}</small></button>`]
-      .concat(list.map(([z, n]) => `<button type="button" class="chip" data-zone="${esc(z)}" aria-pressed="${state.zone === z}">${esc(z)} <small>${n}</small></button>`)).join('');
-    const mb = $('zonesMore');
-    mb.hidden = zc.length <= ZONES_SHOWN;
-    mb.textContent = state.zonesOpen ? 'Ver menos' : `Ver las ${zc.length}`;
-    updateLocLayer();
-  }
-  function renderActive() {
-    const bits = [];
-    if (state.spec >= 0) bits.push(`<button type="button" class="chip active" data-clear="spec" aria-label="Quitar ${esc(specs[state.spec].label)}">${esc(specs[state.spec].label)} ${svgI('x', 13, 2.2)}</button>`);
-    if (state.q) bits.push(`<button type="button" class="chip active" data-clear="q" aria-label="Quitar búsqueda">“${esc($('q').value.trim())}” ${svgI('x', 13, 2.2)}</button>`);
-    $('active').innerHTML = bits.join('');
-    $('active').hidden = !bits.length;
-  }
-  function setZone(z) {
-    state.zone = z; state.shown = PAGE;
-    renderZones(); renderQuick(); render(); saveUi();
-    if (z !== ALL && GEO) { const l = GEO.loc.find(x => x.n === z); if (l) focusLoc(l); }
-  }
+  function setZone(z) { state.zone = z; state.area = null; applyFilters(); }
 
   /* ---------- Results ---------- */
   function render() {
     $('tab-places').setAttribute('aria-selected', state.view === 'places');
     $('tab-people').setAttribute('aria-selected', state.view === 'people');
-    renderActive();
-    const prows = placeRows();
+    const prows = placeRows(), people_ = personRows();
+    $('tab-places').innerHTML = `Lugares <small>${fmt(prows.length)}</small>`;
+    $('tab-people').innerHTML = `Especialistas <small>${fmt(people_.length)}</small>`;
     let rows, html;
     if (state.view === 'places') {
       rows = prows;
@@ -668,7 +852,7 @@ details.grp .badge { background: var(--sunken); }
         const offers = filtered && hitInst.length ? `<span class="why ok">${svgI('check', 13, 2.4)}<span>La ${p.head && /hospital/i.test(p.name) ? 'institución' : 'clínica'} ofrece ${esc(instSvc.slice(0, 2).join(' y ') || 'este servicio')}</span></span>` : '';
         const who = filtered && hitPros.length
           ? `<span class="why">${svgI('user', 13)}<span>${hitPros.length === 1 ? '1 especialista' : hitPros.length + ' especialistas'}: ${esc(hitPros.slice(0, 2).map(m => m.name).join(', '))}${hitPros.length > 2 ? ` y ${hitPros.length - 2} más` : ''}</span></span>`
-          : (filtered && hitInst.length && state.need === 'esp' ? `<span class="why muted">${svgI('user', 13)}<span>Sin especialistas con nombre en el directorio</span></span>` : '');
+          : (filtered && hitInst.length && state.need === 'esp' ? `<span class="why muted">${svgI('user', 13)}<span>Sin especialistas con nombre</span></span>` : '');
         return `<li><button type="button" class="row" data-place="${p.idx}">
           <span class="dot ${p.kind === 'urg' ? 'urg' : p.kind === 'pro' ? 'pro' : ''}"></span>
           <span class="main">
@@ -684,7 +868,7 @@ details.grp .badge { background: var(--sunken); }
         </button></li>`;
       }).join('');
     } else {
-      rows = personRows();
+      rows = people_;
       $('count').innerHTML = `<b>${fmt(rows.length)}</b> ${rows.length === 1 ? 'especialista' : 'especialistas'}`;
       html = rows.slice(0, state.shown).map(({ pp, hits }) => {
         const filtered = filterActive();
@@ -708,10 +892,13 @@ details.grp .badge { background: var(--sunken); }
     }
     $('results').innerHTML = html || emptyHtml();
     $('moreWrap').hidden = rows.length <= state.shown;
-    updateMap(prows);
+    // The map shows exactly what the open tab lists.
+    updateMap(state.view === 'people' ? people_.flatMap(r => r.hits.map(h => placeById.get(h.i).idx)) : prows.map(r => r.p.idx));
   }
   function emptyHtml() {
     if (state.need === 'saved') return '<li class="empty"><b>Aún no tienes guardados</b>Abre una clínica o un especialista y toca Guardar para tenerlo a mano aquí.</li>';
+    const other = state.view === 'people' && placeRows().length;
+    if (other) return `<li class="empty"><b>Ningún especialista con nombre</b>Hay ${plural(other, 'lugar que ofrece', 'lugares que ofrecen')} lo que buscas.<button type="button" class="btn primary" data-toplaces>Ver lugares</button></li>`;
     return '<li class="empty"><b>Sin resultados con estos filtros</b>Prueba otra localidad o quita la especialidad.<button type="button" class="btn" data-reset>Quitar filtros</button></li>';
   }
 
@@ -757,28 +944,28 @@ details.grp .badge { background: var(--sunken); }
   function pickSuggestion(i) {
     const s = sugItems[i]; if (!s) return;
     closeSuggest();
-    if (s.type === 'spec') {
-      const spec = specs[s.id];
-      const need = NEEDS.find(n => n.groups && n.groups.includes(spec.group));
-      if (need) state.need = need.id;
-      state.spec = s.id; clearQuery();
-      state.view = need && need.id === 'esp' ? 'people' : 'places';
-      state.shown = PAGE; closeDetail(false); renderNeeds(); renderZones(); render(); saveUi();
-    } else if (s.type === 'place') openPlace(s.id);
-    else if (s.type === 'person') openPerson(s.id);
-    else applyText();
+    if (s.type === 'spec') { clearQuery(); state.area = null; setSpec(s.id); return; }
+    if (s.type === 'text') return applyText();
+    if (!state.q) clearQuery();
+    $('q').blur();
+    if (s.type === 'place') openPlace(s.id); else openPerson(s.id);
   }
   function applyText() {
     const t = norm($('q').value).split(/\s+/).filter(Boolean);
     state.q = t.length ? t : '';
-    closeSuggest();
-    state.shown = PAGE; closeDetail(false); renderZones(); render();
+    closeSuggest(); if (isPhone()) $('q').blur();
+    applyFilters();
   }
 
   /* ---------- Detail ---------- */
+  function telHref(t) { // first number only, without the extension
+    const m = t.split(/ext|[a-z\/,;]/i)[0].replace(/[\s.()-]/g, '').match(/^\+?(\d{7,12})/); if (!m) return null;
+    const d = m[1]; return 'tel:' + (d.length === 10 ? '+57' + d : d.length === 7 ? '+57601' + d : d.length === 12 && d.startsWith('57') ? '+' + d : d);
+  }
+  function phoneNum(t) { const h = telHref(t), n = `<span class="mono" style="padding:0">${esc(t)}</span>`; return h ? `<a href="${h}" aria-label="Llamar al ${esc(t)}">${svgI('tel', 14)}${n}</a>` : `<span class="mono">${esc(t)}</span>`; }
   function phonesHtml(list) {
     return list.length
-      ? `<div class="phones">${list.map(t => `<span class="phone"><span class="mono">${esc(t)}</span><button type="button" data-copy="${esc(t)}">Copiar</button></span>`).join('')}</div>`
+      ? `<div class="phones">${list.map(t => `<span class="phone">${phoneNum(t)}<button type="button" data-copy="${esc(t)}">Copiar</button></span>`).join('')}</div>`
       : '<div class="note">Sin teléfono en el directorio.</div>';
   }
   function locCard(it, heading) {
@@ -810,13 +997,14 @@ details.grp .badge { background: var(--sunken); }
     return `<button type="button" class="btn${on ? ' on' : ''}" data-fav="${kind}" data-key="${esc(key)}" aria-pressed="${on}">${svgI('saved', 15)}${on ? 'Guardado' : 'Guardar'}</button>`;
   }
   // What the visitor is filtering by, in their words.
-  function filterActive() { return (state.need !== 'all' && state.need !== 'saved') || state.spec >= 0 || !!state.q || state.zone !== ALL; }
+  function filterActive() { return (state.need !== 'all' && state.need !== 'saved') || state.spec >= 0 || !!state.q || state.zone !== ALL || !!state.area; }
   function filterParts() {
     const parts = [];
     if (state.need !== 'all' && state.need !== 'saved') parts.push(needOf().name);
     if (state.spec >= 0) parts.push(specs[state.spec].label);
     if (state.q) parts.push('“' + $('q').value.trim() + '”');
     if (state.zone !== ALL) parts.push(state.zone);
+    if (state.area) parts.push('zona del mapa');
     return parts;
   }
   function matchTitle() {
@@ -861,7 +1049,8 @@ details.grp .badge { background: var(--sunken); }
   function beginOpen(next, fromHistory) {
     if (!fromHistory) {
       if (state.detail) state.stack.push(state.detail);
-      else { state.stack = []; state.listScroll = $('panel').scrollTop; }
+      else { state.stack = []; state.listScroll = $('panel').scrollTop; state.listSnap = $('app').dataset.snap; state.listVb = { ...(fly.to || vb) }; }
+      pushNav();
       state.detailAll = false;
     }
     state.detail = next;
@@ -873,8 +1062,11 @@ details.grp .badge { background: var(--sunken); }
     const backLabel = prev ? 'Volver a ' + esc(prev.label) : 'Volver a resultados';
     dv.innerHTML = `<div class="detail"><button type="button" class="back" data-back>${svgI('back', 15, 2.2)}<span>${backLabel}</span></button>${html}</div>`;
     dv.hidden = false;
-    if (!keepScroll) { $('panel').scrollTop = 0; dv.querySelector('.back').focus({ preventScroll: true }); }
-    if (isPhone()) setMView('list');
+    $('app').dataset.detail = '';
+    if (!keepScroll) {
+      if (isPhone()) setSheet('half');
+      $('panel').scrollTop = 0; dv.querySelector('.back').focus({ preventScroll: true });
+    }
     if (!keepScroll) selectOnMap(ids);
   }
   function fullPlaceHtml(p) {
@@ -960,24 +1152,41 @@ details.grp .badge { background: var(--sunken); }
     else if (d.kind === 'person') openPerson(d.id, true, keepScroll);
     else openItem(d.id, true, keepScroll);
   }
-  function goBack() {
+  function stepBack() {
     if (state.stack.length) { state.detailAll = false; reopen(state.stack.pop()); }
-    else closeDetail();
+    else closeDetail(true);
   }
-  function closeDetail(restoreFocus = true) {
-    if ($('detailView').hidden) return;
+  // The phone's back gesture walks back through details and closes the dropdown instead of leaving the page.
+  let navDepth = 0, navSkip = 0;
+  function pushNav() { try { history.pushState({ redgp: 1 }, ''); navDepth++; } catch {} }
+  function dropNav(n) { n = Math.min(n, navDepth); if (!n) return; navDepth -= n; navSkip++; history.go(-n); }
+  addEventListener('popstate', () => {
+    if (navSkip) { navSkip--; return; }
+    if (!navDepth) return;
+    navDepth--;
+    if (pick) hidePicker(); else if (state.detail) stepBack();
+  });
+  function goBack() { if (navDepth) history.back(); else stepBack(); }
+  // restore: going back to the results as they were. Otherwise a filter change is about to redraw them.
+  function closeDetail(restore) {
+    if (!state.detail) return;
+    if (!restore) dropNav(navDepth);
     state.detail = null; state.stack = [];
     $('detailView').hidden = true; $('detailView').innerHTML = '';
     $('listView').hidden = false;
+    delete $('app').dataset.detail;
     selectOnMap([]);
-    if (restoreFocus) $('panel').scrollTop = state.listScroll || 0;
+    if (!restore) return;
+    if (isPhone()) setSheet(state.listSnap);
+    $('panel').scrollTop = state.listScroll || 0;
+    if (state.listVb) flyTo(state.listVb);
   }
 
   /* ---------- Map ---------- */
   const SVGNS = 'http://www.w3.org/2000/svg';
   const LO0 = -74.25, LA0 = 4.86, KX = 1000 * Math.cos(4.65 * Math.PI / 180), KY = 1000;
   const px = lo => (lo - LO0) * KX, py = la => (LA0 - la) * KY;
-  let vb, home, bounds, dots = new Map(), gDots, gRings, selected = [], svgEl, locEls = new Map();
+  let vb, home, bounds, dots = new Map(), gDots, gRings, selected = [], svgEl, locEls = new Map(), shownIds = [], locLabels = [];
   const inCity = p => p.la != null && p.la > 4.45 && p.la < 4.85 && p.lo > -74.25 && p.lo < -73.95;
   const pathFrom = pts => pts.map((p, i) => (i ? 'L' : 'M') + px(p[0]).toFixed(2) + ' ' + py(p[1]).toFixed(2)).join('');
 
@@ -1006,6 +1215,8 @@ details.grp .badge { background: var(--sunken); }
         gLoc.appendChild(p); locEls.set(l.n, p);
       }
     }
+    const perZone = n => places.filter(p => p.zone === n).length;
+    locLabels = [...svgEl.querySelectorAll('.loc-label')].sort((a, b) => perZone(b.textContent) - perZone(a.textContent));
     gDots = svgEl.querySelector('#gDots'); gRings = svgEl.querySelector('#gRings');
 
     // Consultorio buildings first so clinics draw on top.
@@ -1029,14 +1240,20 @@ details.grp .badge { background: var(--sunken); }
   function applyVB() {
     svgEl.setAttribute('viewBox', `${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
     const s = scale();
-    for (const c of dots.values()) c.setAttribute('r', c._size * s);
+    const big = isPhone() ? 1.3 : 1;
+    for (const c of dots.values()) c.setAttribute('r', c._size * big * s);
     for (const r of gRings.children) r.setAttribute('r', (+r.dataset.base) * s);
     const zoomed = home.w / vb.w;
-    svgEl.querySelectorAll('.loc-label').forEach(t => {
+    // Busiest localidades first; skip the ones that would overlap, and all of them once place names take over.
+    const size = zoomed > 1.6 ? 12 : isPhone() ? 9.5 : 10.5, boxes = [], hideAll = zoomed > (shownIds.length <= 16 ? 2 : 5);
+    for (const t of locLabels) {
+      const x = +t.dataset.x / s, y = +t.dataset.y / s, hw = t.textContent.length * size * .41 + 4, hh = size * .7;
+      const show = !hideAll && !boxes.some(b => Math.abs(b[0] - x) < b[2] + hw && Math.abs(b[1] - y) < b[3] + hh);
+      t.style.display = show ? '' : 'none'; if (!show) continue;
+      boxes.push([x, y, hw, hh]);
       t.setAttribute('x', t.dataset.x); t.setAttribute('y', t.dataset.y);
-      t.setAttribute('font-size', (zoomed > 1.6 ? 12 : 10.5) * s); t.style.strokeWidth = 3 * s;
-      t.style.display = zoomed > 5 ? 'none' : '';
-    });
+      t.setAttribute('font-size', size * s); t.style.strokeWidth = 3 * s;
+    }
     requestBaseDraw();
   }
 
@@ -1129,6 +1346,7 @@ details.grp .badge { background: var(--sunken); }
     const tiers = [['hwy', 2.2, 12, STYLE.labelMajor, 600], ['major', 2.6, 11.5, STYLE.labelMajor, 500], ['minor', 4.5, 11, STYLE.label, 500], ['res', 7, 10.5, STYLE.label, 400]];
     const placed = [], usedNames = new Map();
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    drawPlaceNames(ctx, placed, z, s, left, top);
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
     const rect = $('base').getBoundingClientRect();
     for (const [k, minZ, size, color, weight] of tiers) {
@@ -1164,7 +1382,30 @@ details.grp .badge { background: var(--sunken); }
       }
     }
   }
+  // Names next to the dots once there are few enough to read.
+  function drawPlaceNames(ctx, placed, z, s, left, top) {
+    const r = $('base').getBoundingClientRect(), ins = insets(), rank = { urg: 0, inst: 1, pro: 2 };
+    const vis = shownIds.map(i => places[i]).filter(inCity).map(p => ({ p, x: (px(p.lo) - left) / s, y: (py(p.la) - top) / s }))
+      .filter(o => o.x > 0 && o.x < r.width && o.y > ins.t && o.y < r.height - ins.b);
+    if (vis.length > 16 && z < 6) return;
+    vis.sort((a, b) => selected.includes(b.p.idx) - selected.includes(a.p.idx) || rank[a.p.kind] - rank[b.p.kind]);
+    ctx.font = '600 11.5px Geist, Inter, system-ui, sans-serif'; ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; ctx.lineJoin = 'round';
+    for (const { p, x, y } of vis) {
+      const name = p.name.length > 26 ? p.name.slice(0, 25).trim() + '…' : p.name, w = ctx.measureText(name).width;
+      const gap = selected.includes(p.idx) ? 18 : 13, spots = [[x + gap, y], [x - gap - w, y]].filter(([lx]) => lx > 4 && lx + w < r.width - 4);
+      for (const [lx, ly] of spots) {
+        const box = [lx - 3, ly - 8, lx + w + 3, ly + 8];
+        if (placed.some(q => q[0] < box[2] && q[2] > box[0] && q[1] < box[3] && q[3] > box[1])) continue;
+        if (vis.some(o => o.p !== p && o.x > box[0] - 4 && o.x < box[2] + 4 && o.y > box[1] - 4 && o.y < box[3] + 4)) continue;
+        placed.push(box);
+        ctx.strokeStyle = 'rgba(255,255,255,.95)'; ctx.lineWidth = 3.5; ctx.strokeText(name, lx, ly);
+        ctx.fillStyle = p.kind === 'urg' ? '#b5351f' : '#2c3ab8'; ctx.fillText(name, lx, ly);
+        break;
+      }
+    }
+  }
   function zoomAt(f, cx, cy) {
+    fly.stop();
     const nw = Math.min(home.w * 1.6, Math.max(home.w / 18, vb.w * f));
     const k = nw / vb.w;
     vb.x = cx - (cx - vb.x) * k; vb.y = cy - (cy - vb.y) * k; vb.w = nw; vb.h *= k;
@@ -1174,41 +1415,87 @@ details.grp .badge { background: var(--sunken); }
     const pt = svgEl.createSVGPoint(); pt.x = clientX; pt.y = clientY;
     return pt.matrixTransform(svgEl.getScreenCTM().inverse());
   }
+  // Space covered by the floating filters and the sheet. The full sheet counts as half, since it hides the map anyway.
+  function insets() {
+    if (!isPhone()) return { t: 0, b: 0 };
+    const y = snapYs(); const H = $('app').clientHeight;
+    return { t: state.detail ? y.full : topbarBottom(), b: H - ($('app').dataset.snap === 'peek' ? y.peek : y.half) };
+  }
+  // Frame a box (map units) inside the part of the map that is actually visible.
+  function frame(x0, y0, x1, y1, minW, ins = insets()) {
+    const r = svgEl.getBoundingClientRect(); const visH = Math.max(80, r.height - ins.t - ins.b);
+    const s = Math.max(minW / r.width, (x1 - x0) / r.width, (y1 - y0) / visH);
+    const w = r.width * s, h = r.height * s;
+    return { x: (x0 + x1) / 2 - w / 2, y: (y0 + y1) / 2 - (ins.t + visH / 2) * s, w, h };
+  }
   function fitHome() {
     const r = svgEl.getBoundingClientRect(); if (!r.width || !r.height) return;
-    const ar = r.width / r.height;
-    home = { ...bounds };
-    if (ar > home.w / home.h) { const nw = home.h * ar; home.x -= (nw - home.w) / 2; home.w = nw; }
-    else { const nh = home.w / ar; home.y -= (nh - home.h) / 2; home.h = nh; }
+    home = frame(bounds.x, bounds.y, bounds.x + bounds.w, bounds.y + bounds.h, 0);
   }
-  function centerOnXY(xs, ys, minW) {
-    const cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = (Math.min(...ys) + Math.max(...ys)) / 2;
-    const spread = Math.max(Math.max(...xs) - Math.min(...xs), (Math.max(...ys) - Math.min(...ys)) * (vb.w / vb.h));
-    const want = Math.max(minW, spread * 1.5);
-    const k = want / vb.w; vb.w *= k; vb.h *= k;
-    vb.x = cx - vb.w / 2; vb.y = cy - vb.h / 2; applyVB();
+  const fly = { raf: 0, to: null, stop() { cancelAnimationFrame(this.raf); this.to = null; } };
+  function flyTo(to) {
+    fly.stop(); state.moved = false; renderMaptop();
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { vb = { ...to }; applyVB(); return; }
+    const from = { ...vb }, t0 = performance.now(); fly.to = { ...to };
+    const step = t => {
+      const k = Math.min(1, Math.max(0, (t - t0) / 380)), e = 1 - Math.pow(1 - k, 3);
+      for (const a of ['x', 'y', 'w', 'h']) vb[a] = from[a] + (to[a] - from[a]) * e;
+      applyVB();
+      if (k < 1) fly.raf = requestAnimationFrame(step); else fly.to = null;
+    };
+    fly.raf = requestAnimationFrame(step);
+  }
+  function fitPoints(ps, minW) {
+    const xs = ps.map(p => px(p.lo)), ys = ps.map(p => py(p.la));
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    const mx = (x1 - x0) * .14, my = (y1 - y0) * .14;
+    flyTo(frame(x0 - mx, y0 - my, x1 + mx, y1 + my, minW));
   }
   function centerOn(ids) {
-    const ps = ids.map(i => places[i]).filter(inCity); if (!ps.length) return;
-    centerOnXY(ps.map(p => px(p.lo)), ps.map(p => py(p.la)), home.w / 3.2);
+    const ps = ids.map(i => places[i]).filter(inCity); if (ps.length) fitPoints(ps, home.w / (isPhone() ? 9 : 3.2));
   }
-  function focusLoc(l) {
-    const r = l.r[0];
-    const pts = places.filter(p => inCity(p) && p.zone === l.n);
-    const xs = pts.length ? pts.map(p => px(p.lo)) : r.map(p => px(p[0]));
-    const ys = pts.length ? pts.map(p => py(p.la)) : r.map(p => py(p[1]));
-    centerOnXY(xs, ys, home.w / 3);
+  // Move the map to whatever the filters found.
+  function fitResults() {
+    fitHome();
+    if (state.area) return flyTo(frame(...state.area, 0));
+    const ps = shownIds.map(i => places[i]).filter(inCity);
+    if (!filterActive() || (!ps.length && state.zone === ALL)) return flyTo(home);
+    if (ps.length) return fitPoints(ps, home.w / 6);
+    const l = GEO && GEO.loc.find(x => x.n === state.zone); if (!l) return flyTo(home);
+    fitPoints(l.r[0].map(([lo, la]) => ({ lo, la })), home.w / 6);
+  }
+  function searchHere() {
+    const r = svgEl.getBoundingClientRect(), ins = insets(), s = scale();
+    state.area = [vb.x, vb.y + ins.t * s, vb.x + r.width * s, vb.y + (r.height - ins.b) * s];
+    state.zone = ALL; state.moved = false;
+    applyFilters();
+  }
+  function mapMoved() { if (!state.moved && !state.detail) { state.moved = true; renderMaptop(); } }
+  // Dots are small for a finger: take the nearest one, or zoom in when several are on top of each other.
+  function tapMap(x, y) {
+    const r = svgEl.getBoundingClientRect(), s = scale();
+    const near = shownIds.map(i => places[i]).filter(inCity)
+      .map(p => ({ p, d: Math.hypot((px(p.lo) - vb.x) / s - (x - r.left), (py(p.la) - vb.y) / s - (y - r.top)) }))
+      .filter(o => o.d < 24).sort((a, b) => a.d - b.d);
+    if (!near.length) { if (isPhone()) setSheet('peek'); return; }
+    if (near.filter(o => o.d < 16).length > 3 && home.w / vb.w < 12) {
+      const c = near[0].p, ins = insets(), w = vb.w / 2.6, h = vb.h / 2.6, k = w / r.width;
+      flyTo({ x: px(c.lo) - w / 2, y: py(c.la) - (ins.t + (r.height - ins.t - ins.b) / 2) * k, w, h });
+      mapMoved(); return;
+    }
+    openPlace(near[0].p.idx);
   }
   function bindMap() {
     const ptrs = new Map(); let start = null, moved = false, pinch = null;
-    svgEl.addEventListener('wheel', e => { e.preventDefault(); const p = toSvg(e.clientX, e.clientY); zoomAt(Math.exp(e.deltaY * .0016), p.x, p.y); }, { passive: false });
+    svgEl.addEventListener('wheel', e => { e.preventDefault(); const p = toSvg(e.clientX, e.clientY); zoomAt(Math.exp(e.deltaY * .0016), p.x, p.y); mapMoved(); }, { passive: false });
     svgEl.addEventListener('pointerdown', e => {
+      fly.stop(); if (document.activeElement === $('q')) $('q').blur();
       svgEl.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
       if (ptrs.size === 1) { moved = false; start = { x: e.clientX, y: e.clientY, vx: vb.x, vy: vb.y, target: e.target }; }
       if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, w: vb.w }; moved = true; }
     });
     svgEl.addEventListener('pointermove', e => {
-      if (!ptrs.has(e.pointerId)) { hoverTip(e); return; }
+      if (!ptrs.has(e.pointerId)) { if (e.pointerType !== 'touch') hoverTip(e); return; }
       ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
       if (ptrs.size === 2 && pinch) {
         const [a, b] = [...ptrs.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y) || 1;
@@ -1221,12 +1508,17 @@ details.grp .badge { background: var(--sunken); }
       const s = scale(); vb.x = start.vx - dx * s; vb.y = start.vy - dy * s; applyVB();
     });
     const end = e => {
-      ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch = null;
+      ptrs.delete(e.pointerId);
+      if (ptrs.size < 2 && pinch) { // one finger left after a pinch: keep panning from where it is
+        pinch = null; const p = [...ptrs.values()][0]; if (p) start = { x: p.x, y: p.y, vx: vb.x, vy: vb.y, target: svgEl };
+      }
+      if (moved) mapMoved();
       svgEl.classList.remove('dragging');
-      if (e.type === 'pointerup' && !moved && start && start.target.dataset) {
+      if (e.type === 'pointerup' && !moved && start && (e.pointerType === 'touch' || isPhone())) tapMap(e.clientX, e.clientY);
+      else if (e.type === 'pointerup' && !moved && start && start.target.dataset) {
         const t = start.target.dataset;
         if (t.place != null) openPlace(+t.place);
-        else if (t.loc) { closeDetail(false); setZone(state.zone === t.loc ? ALL : t.loc); }
+        else if (t.loc) { setZone(state.zone === t.loc ? ALL : t.loc); }
       }
       if (!ptrs.size) start = null;
     };
@@ -1234,13 +1526,17 @@ details.grp .badge { background: var(--sunken); }
     svgEl.addEventListener('pointerleave', () => { $('tip').hidden = true; });
     $('zin').addEventListener('click', () => zoomAt(1 / 1.6, vb.x + vb.w / 2, vb.y + vb.h / 2));
     $('zout').addEventListener('click', () => zoomAt(1.6, vb.x + vb.w / 2, vb.y + vb.h / 2));
-    $('zfit').addEventListener('click', () => { vb = { ...home }; applyVB(); });
-    $('maptop').addEventListener('click', e => { if (e.target.closest('[data-clearzone]')) setZone(ALL); });
+    $('zfit').addEventListener('click', () => { if (state.detail) return centerOn(selected); if (state.area) { state.area = null; applyFilters(); } else fitResults(); });
+    $('maptop').addEventListener('click', e => { if (e.target.closest('[data-clearzone]')) setZone(ALL);
+      else if (e.target.closest('[data-cleararea]')) { state.area = null; applyFilters(); }
+      else if (e.target.closest('[data-here]')) searchHere();
+    });
     let fitted = false;
     new ResizeObserver(() => {
       if (!svgEl.getBoundingClientRect().width) return;
-      fitHome();
-      if (!fitted) { vb = { ...home }; fitted = true; }
+      layoutSheet(); fitHome();
+      if (!fitted) { vb = { ...home }; fitted = true; if (filterActive()) fitResults(); }
+      else if (!fly.to) { const r = svgEl.getBoundingClientRect(); vb.h = vb.w * r.height / r.width; } // keep the scale, follow the new shape
       applyVB();
     }).observe(svgEl);
   }
@@ -1259,15 +1555,19 @@ details.grp .badge { background: var(--sunken); }
   }
   function updateLocLayer() {
     for (const [n, el] of locEls) el.classList.toggle('sel', n === state.zone);
-    const mt = $('maptop'); if (!mt) return;
-    mt.innerHTML = state.zone !== ALL
-      ? `<button type="button" class="pill loc-on" data-clearzone>${svgI('pin', 14)}<b>${esc(state.zone)}</b>${svgI('x', 13, 2.2)}</button>`
-      : '';
+    renderMaptop();
   }
-  function updateMap(prows) {
-    if (!gDots) return;
-    const on = new Set(prows.map(r => r.p.idx));
+  function renderMaptop() {
+    const bits = [];
+    if (state.zone !== ALL) bits.push(`<button type="button" class="pill loc-on" data-clearzone aria-label="Quitar ${esc(state.zone)}">${svgI('pin', 14)}<b>${esc(state.zone)}</b>${svgI('x', 13, 2.2)}</button>`);
+    if (state.moved && !state.detail) bits.push(`<button type="button" class="pill area" data-here>${svgI('filter', 14)}Buscar en esta zona</button>`);
+    else if (state.area) bits.push(`<button type="button" class="pill area on" data-cleararea>Solo esta zona del mapa${svgI('x', 13, 2.2)}</button>`);
+    $('maptop').innerHTML = bits.join('');
+  }
+  function updateMap(ids) {
+    const on = new Set(ids); shownIds = [...on];
     for (const [idx, c] of dots) c.classList.toggle('off', !on.has(idx));
+    requestBaseDraw();
   }
   function setRings(ids, cls) {
     for (const r of [...gRings.querySelectorAll('.' + cls)]) r.remove();
@@ -1286,12 +1586,74 @@ details.grp .badge { background: var(--sunken); }
     if (ids.length) centerOn(ids);
   }
 
-  /* ---------- Phone pane switch ---------- */
-  const isPhone = () => matchMedia('(max-width: 820px)').matches;
-  function setMView(v) {
-    $('app').dataset.mview = v;
-    document.querySelectorAll('.switcher button').forEach(b => b.setAttribute('aria-pressed', b.dataset.mv === v));
-    if (v === 'map') requestAnimationFrame(() => { fitHome(); if (selected.length) centerOn(selected); else { vb = { ...home }; applyVB(); } });
+  /* ---------- Phone sheet ---------- */
+  const phoneMq = matchMedia('(max-width: 820px)');
+  const isPhone = () => phoneMq.matches;
+  const topbarBottom = () => $('filters').getBoundingClientRect().bottom || 150;
+  function snapYs() {
+    const cs = getComputedStyle($('app')), H = $('app').clientHeight, st = parseFloat(cs.paddingTop) || 0, sb = parseFloat(cs.paddingBottom) || 0;
+    const full = state.detail ? st + 10 : Math.round(topbarBottom());
+    return { full, half: Math.max(full, Math.round(H * (state.detail ? .46 : .57))), peek: H - (state.detail ? 150 : 82) - sb };
+  }
+  function moveSheet(y, H = $('app').clientHeight) {
+    $('panel').style.setProperty('--sheet-y', y + 'px');
+    $('app').style.setProperty('--visb', H - y + 'px');
+  }
+  function setSheet(snap) {
+    if (!isPhone()) return;
+    const app = $('app'), ys = snapYs();
+    if (app.dataset.snap === 'full' && snap !== 'full') $('panel').scrollTop = 0;
+    app.dataset.snap = snap;
+    $('panel').style.setProperty('--sheet-full', ys.full + 'px');
+    if (!state.detail) app.style.setProperty('--topbar', ys.full + 'px');
+    $('handle').setAttribute('aria-expanded', snap !== 'peek');
+    moveSheet(ys[snap]);
+  }
+  const layoutSheet = () => setSheet($('app').dataset.snap);
+  // Filters live in the panel on desktop and float over the map on phones.
+  function placeFilters() {
+    if (isPhone()) $('topbar').appendChild($('filters'));
+    else $('listView').insertBefore($('filters'), $('reshead'));
+  }
+  function bindSheet() {
+    const panel = $('panel'); let g = null;
+    phoneMq.addEventListener('change', () => { placeFilters(); renderNeeds(); layoutSheet(); });
+    new ResizeObserver(() => { if (!state.detail) layoutSheet(); }).observe($('filters'));
+    $('handle').addEventListener('click', () => setSheet({ peek: 'half', half: 'full', full: 'half' }[$('app').dataset.snap]));
+    panel.addEventListener('touchstart', e => {
+      g = null; if (!isPhone() || e.touches.length > 1) return;
+      const t = e.touches[0], ys = snapYs();
+      g = { x: t.clientX, y0: t.clientY, ys, base: ys[$('app').dataset.snap], y: 0, mode: '', last: t.clientY, at: e.timeStamp, v: 0, head: !!e.target.closest('.handle, .reshead') };
+      g.y = g.base;
+    }, { passive: true });
+    panel.addEventListener('touchmove', e => {
+      if (!g) return;
+      const t = e.touches[0], dx = t.clientX - g.x, dy = t.clientY - g.y0;
+      if (!g.mode) {
+        if (!dx && !dy) return;
+        const full = $('app').dataset.snap === 'full';
+        g.mode = Math.abs(dx) > Math.abs(dy) ? 'none' : !full || g.head || (panel.scrollTop <= 0 && dy > 0) ? 'drag' : 'none';
+        if (g.mode === 'drag') panel.classList.add('drag');
+      }
+      if (g.mode !== 'drag') return;
+      if (e.cancelable) e.preventDefault();
+      const dt = e.timeStamp - g.at; if (dt > 0) g.v = .6 * (t.clientY - g.last) / dt + .4 * g.v;
+      g.last = t.clientY; g.at = e.timeStamp;
+      g.y = Math.min(g.ys.peek + 20, Math.max(g.ys.full, g.base + dy));
+      moveSheet(g.y);
+    }, { passive: false });
+    const end = e => {
+      if (!g || g.mode !== 'drag') { g = null; return; }
+      panel.classList.remove('drag');
+      const { ys, y } = g, v = e.timeStamp - g.at > 90 ? 0 : g.v, names = ['full', 'half', 'peek'];
+      let to;
+      if (v < -.4) to = names.filter(n => ys[n] < y).pop() || 'full';
+      else if (v > .4) to = names.find(n => ys[n] > y) || 'peek';
+      else to = names.slice().sort((a, b) => Math.abs(ys[a] - y) - Math.abs(ys[b] - y))[0];
+      g = null; setSheet(to);
+    };
+    panel.addEventListener('touchend', end); panel.addEventListener('touchcancel', end);
+    panel.addEventListener('wheel', e => { if (isPhone() && e.deltaY > 0 && $('app').dataset.snap !== 'full') setSheet('full'); }, { passive: true });
   }
 
   /* ---------- Events ---------- */
@@ -1313,38 +1675,32 @@ details.grp .badge { background: var(--sunken); }
     $('suggest').addEventListener('mousedown', e => e.preventDefault());
     $('suggest').addEventListener('click', e => { const b = e.target.closest('[data-sg]'); if (b) pickSuggestion(+b.dataset.sg); });
     document.addEventListener('click', e => { if (!e.target.closest('.searchbox')) closeSuggest(); });
-    $('clearQ').addEventListener('click', () => { clearQuery(); closeSuggest(); renderZones(); render(); q.focus(); });
+    $('clearQ').addEventListener('click', () => { const was = !!state.q; clearQuery(); closeSuggest(); if (was) applyFilters(); q.focus(); });
     document.addEventListener('keydown', e => {
       const typing = /INPUT|TEXTAREA/.test(document.activeElement.tagName);
-      if (e.key === '/' && !typing && !e.metaKey && !e.ctrlKey) { e.preventDefault(); if (isPhone()) setMView('list'); closeDetail(false); q.focus(); }
-      else if (e.key === 'Escape' && state.detail && !typing) goBack();
+      if (e.key === '/' && !typing && !e.metaKey && !e.ctrlKey) { e.preventDefault(); if (state.detail) { closeDetail(false); fitResults(); } q.focus(); }
+      else if (e.key === 'Escape' && state.detail && !typing && !pick) goBack();
     });
 
     $('needs').addEventListener('click', e => {
       const b = e.target.closest('[data-need]'); if (!b) return;
-      state.need = b.dataset.need; state.spec = -1; state.shown = PAGE;
+      state.need = b.dataset.need === state.need ? 'all' : b.dataset.need; state.spec = -1;
       if (state.need === 'esp') state.view = 'people';
       else if (state.need !== 'saved' && state.need !== 'all') state.view = 'places';
-      closeDetail(false); renderNeeds(); renderZones(); render(); saveUi();
+      applyFilters();
     });
-    $('quick').addEventListener('click', e => { const b = e.target.closest('[data-spec]'); if (!b) return; state.spec = +b.dataset.spec; state.shown = PAGE; renderQuick(); renderZones(); render(); });
-    $('zones').addEventListener('click', e => { const b = e.target.closest('[data-zone]'); if (!b) return; setZone(b.dataset.zone); });
-    $('zonesMore').addEventListener('click', () => { state.zonesOpen = !state.zonesOpen; renderZones(); });
-    $('active').addEventListener('click', e => {
-      const b = e.target.closest('[data-clear]'); if (!b) return;
-      if (b.dataset.clear === 'spec') { state.spec = -1; renderQuick(); } else clearQuery();
-      state.shown = PAGE; renderZones(); render();
-    });
-    $('tab-places').addEventListener('click', () => { state.view = 'places'; state.shown = PAGE; render(); saveUi(); });
-    $('tab-people').addEventListener('click', () => { state.view = 'people'; state.shown = PAGE; render(); saveUi(); });
+    const setView = v => { if (state.view === v) return; state.view = v; state.shown = PAGE; render(); saveUi(); $('panel').scrollTop = 0; if ($('app').dataset.snap === 'peek') setSheet('half'); };
+    $('tab-places').addEventListener('click', () => setView('places'));
+    $('tab-people').addEventListener('click', () => setView('people'));
     $('more').addEventListener('click', () => { state.shown += PAGE; render(); });
 
     const results = $('results');
     results.addEventListener('click', e => {
       if (e.target.closest('[data-reset]')) {
-        state.need = 'all'; state.spec = -1; state.zone = ALL; clearQuery();
-        renderNeeds(); renderZones(); render(); saveUi(); return;
+        state.need = 'all'; state.spec = -1; state.zone = ALL; state.area = null; clearQuery();
+        applyFilters(); return;
       }
+      if (e.target.closest('[data-toplaces]')) return setView('places');
       const pl = e.target.closest('[data-place]'); if (pl) return openPlace(+pl.dataset.place);
       const pe = e.target.closest('[data-person]'); if (pe) return openPerson(pe.dataset.person);
     });
@@ -1378,14 +1734,13 @@ details.grp .badge { background: var(--sunken); }
       const fo = e.target.closest('[data-focus]');
       if (fo) {
         const p = placeById.get(+fo.dataset.focus);
-        if (p) { selected = [p.idx]; setRings([p.idx], 'sel'); if (isPhone()) setMView('map'); else centerOn([p.idx]); }
+        if (p) { selected = [p.idx]; setRings([p.idx], 'sel'); setSheet('peek'); centerOn([p.idx]); }
         return;
       }
       const pe = e.target.closest('[data-person]'); if (pe) return openPerson(pe.dataset.person);
       const it = e.target.closest('[data-item]'); if (it) return openItem(+it.dataset.item);
     });
 
-    document.querySelector('.switcher').addEventListener('click', e => { const b = e.target.closest('[data-mv]'); if (b) setMView(b.dataset.mv); });
   }
 })();
 </script>
